@@ -43,6 +43,33 @@ class Project:
 
 
 @dataclass
+class Award:
+    title: str
+    issuer: str = ""
+    date: str = ""
+    description: str = ""
+
+
+@dataclass
+class Publication:
+    title: str
+    publisher: str = ""
+    publication_date: str = ""
+    url: str = ""
+    description: str = ""
+
+
+@dataclass
+class VolunteerExperience:
+    organization: str
+    role: str
+    start_date: str = ""
+    end_date: str = ""
+    location: str = ""
+    responsibilities: list[str] = field(default_factory=list)
+
+
+@dataclass
 class Resume:
     full_name: str
     email: str = ""
@@ -57,6 +84,9 @@ class Resume:
     certificates: list[Certificate] = field(default_factory=list)
     work_experience: list[WorkExperience] = field(default_factory=list)
     projects: list[Project] = field(default_factory=list)
+    awards: list[Award] = field(default_factory=list)
+    publications: list[Publication] = field(default_factory=list)
+    volunteer_experience: list[VolunteerExperience] = field(default_factory=list)
     languages: list[str] = field(default_factory=list)
     interests: list[str] = field(default_factory=list)
 
@@ -72,6 +102,9 @@ class Resume:
         self._add_education(lines)
         self._add_certificates(lines)
         self._add_projects(lines)
+        self._add_awards(lines)
+        self._add_publications(lines)
+        self._add_volunteer_experience(lines)
         self._add_list_section(lines, "Languages", self.languages)
         self._add_list_section(lines, "Interests", self.interests)
         return "\n".join(lines).strip() + "\n"
@@ -159,6 +192,47 @@ class Resume:
             if project.link:
                 lines.append(f"Link: {project.link}")
             lines.extend(f"- {item}" for item in project.highlights if item)
+
+    def _add_awards(self, lines: list[str]) -> None:
+        if not self.awards:
+            return
+        lines.extend(["", "## Awards"])
+        for award in self.awards:
+            lines.append(f"### {award.title}")
+            meta = self._format_meta(award.issuer, award.date)
+            if meta:
+                lines.append(meta)
+            if award.description:
+                lines.append(award.description)
+
+    def _add_publications(self, lines: list[str]) -> None:
+        if not self.publications:
+            return
+        lines.extend(["", "## Publications"])
+        for publication in self.publications:
+            lines.append(f"### {publication.title}")
+            meta = self._format_meta(
+                publication.publisher, publication.publication_date
+            )
+            if meta:
+                lines.append(meta)
+            if publication.url:
+                lines.append(f"Link: {publication.url}")
+            if publication.description:
+                lines.append(publication.description)
+
+    def _add_volunteer_experience(self, lines: list[str]) -> None:
+        if not self.volunteer_experience:
+            return
+        lines.extend(["", "## Volunteer Experience"])
+        for item in self.volunteer_experience:
+            lines.append(f"### {item.role} - {item.organization}")
+            meta = self._format_meta(
+                item.location, self._date_range(item.start_date, item.end_date)
+            )
+            if meta:
+                lines.append(meta)
+            lines.extend(f"- {entry}" for entry in item.responsibilities if entry)
 
     @staticmethod
     def _date_range(start_date: str, end_date: str) -> str:
@@ -264,6 +338,50 @@ class ResumeBuilder:
     ):
         self.resume.projects.append(
             Project(name, description, list(technologies), link, list(highlights))
+        )
+        return self
+
+    def add_award(
+        self,
+        title: str,
+        issuer: str = "",
+        date: str = "",
+        description: str = "",
+    ):
+        self.resume.awards.append(Award(title, issuer, date, description))
+        return self
+
+    def add_publication(
+        self,
+        title: str,
+        publisher: str = "",
+        publication_date: str = "",
+        url: str = "",
+        description: str = "",
+    ):
+        self.resume.publications.append(
+            Publication(title, publisher, publication_date, url, description)
+        )
+        return self
+
+    def add_volunteer_experience(
+        self,
+        organization: str,
+        role: str,
+        start_date: str = "",
+        end_date: str = "",
+        location: str = "",
+        responsibilities: Iterable[str] = (),
+    ):
+        self.resume.volunteer_experience.append(
+            VolunteerExperience(
+                organization,
+                role,
+                start_date,
+                end_date,
+                location,
+                list(responsibilities),
+            )
         )
         return self
 

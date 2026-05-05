@@ -48,6 +48,27 @@ def test_resume_builder_renders_all_main_sections():
             link="https://janedoe.dev",
             highlights=["Published resume and project history"],
         )
+        .add_award(
+            title="Engineering Excellence Award",
+            issuer="Acme Corp",
+            date="2022",
+            description="Recognized for improving deployment reliability.",
+        )
+        .add_publication(
+            title="Reliable Resume Automation",
+            publisher="Engineering Weekly",
+            publication_date="2024",
+            url="https://example.com/publication",
+            description="Article about automated resume workflows.",
+        )
+        .add_volunteer_experience(
+            organization="Code Club",
+            role="Mentor",
+            start_date="2020",
+            end_date="2021",
+            location="Austin, TX",
+            responsibilities=["Mentored students learning Python"],
+        )
         .add_languages("English", "Spanish")
         .add_interests("Open source")
         .to_markdown()
@@ -61,6 +82,9 @@ def test_resume_builder_renders_all_main_sections():
         "## Education",
         "## Certificates",
         "## Projects",
+        "## Awards",
+        "## Publications",
+        "## Volunteer Experience",
         "## Languages",
         "## Interests",
     ]
@@ -72,6 +96,9 @@ def test_resume_builder_renders_all_main_sections():
     assert "### B.S., Computer Science" in resume
     assert "Credential ID: ABC123" in resume
     assert "Technologies: Python, HTML" in resume
+    assert "### Engineering Excellence Award" in resume
+    assert "### Reliable Resume Automation" in resume
+    assert "### Mentor - Code Club" in resume
 
 
 def test_resume_builder_skips_empty_sections():
