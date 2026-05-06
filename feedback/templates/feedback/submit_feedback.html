@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Website Feedback</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 2rem; background: #f8fafc; color: #0f172a; }
+        main { max-width: 42rem; margin: 0 auto; padding: 2rem; background: white; border-radius: 0.75rem; box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08); }
+        label { display: block; margin-top: 1rem; font-weight: 700; }
+        input, select, textarea { width: 100%; box-sizing: border-box; margin-top: 0.35rem; padding: 0.65rem; border: 1px solid #cbd5e1; border-radius: 0.5rem; }
+        button { margin-top: 1.5rem; padding: 0.75rem 1.25rem; border: 0; border-radius: 0.5rem; background: #2563eb; color: white; font-weight: 700; cursor: pointer; }
+        .errorlist { color: #b91c1c; margin: 0.5rem 0 0; padding-left: 1.25rem; }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>Website Feedback</h1>
+        <p>Share your experience with us.</p>
+        <form method="post">
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+            {% for field in form %}
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {{ field.errors }}
+            {% endfor %}
+            <button type="submit">Submit Feedback</button>
+        </form>
+    </main>
+</body>
+</html>
